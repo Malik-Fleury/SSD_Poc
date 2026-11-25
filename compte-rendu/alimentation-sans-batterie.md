@@ -85,6 +85,42 @@ flowchart LR
     CH --> PH["Téléphone"]
 ```
 
+## Le piège de la recharge (approches 1 à 3)
+
+Le téléphone ne sait pas que sa « batterie » est en fait une alimentation. Dès qu'il reçoit du 5 V par son port USB, son chargeur interne essaie de la « recharger » et envoie du courant dans l'alimentation ([Sandorex](https://sandorex.github.io/2021/10/powering-an-android-without-a-battery)). Au mieux sans effet, au pire l'alimentation ou le chargeur s'abîment.
+
+**Notre architecture est concernée** : les téléphones sont reliés à l'hôte en USB, et un câble USB normal apporte du 5 V.
+
+```mermaid
+flowchart LR
+    H["Hôte<br/>(port USB : 5 V)"] -->|"câble USB normal<br/>5 V + données"| CH["Chargeur interne<br/>du téléphone"]
+    CH -->|"« recharge » ⚠️"| A["Alimentation<br/>branchée sur les broches batterie"]
+```
+
+Pistes pour l'éviter, aucune n'est testée :
+
+| Piste | Principe | Limite |
+|---|---|---|
+| **Câble USB sans le 5 V** | On coupe le fil 5 V du câble : le téléphone ne voit plus de chargeur | Risque de détection, voir ci-dessous |
+| **Diode en sortie d'alimentation** | Le courant ne peut aller que de l'alimentation vers le téléphone | Protège l'alimentation, mais le chargeur continue d'essayer : comportement à tester |
+| **Couper la charge par logiciel** | Le chargeur reçoit l'ordre de ne pas charger (Linux/Nura : `inhibit-charge` ; Android : root) | Dépend du modèle et du pilote |
+| **Tromper la thermistance** | Une résistance qui fait croire à une batterie « trop froide » : les chargeurs refusent souvent de charger sous 0 °C | ⚠️ Hypothèse non sourcée ; le téléphone pourrait aussi alerter ou s'éteindre |
+
+### Couper le 5 V du câble : ce que ça change
+
+Avoir deux alimentations différentes de chaque côté n'est pas un problème en soi. Les signaux de données (D+, D−) sont mesurés par rapport à la **masse**, pas au 5 V. C'est déjà le cas des appareils USB qui ont leur propre bloc secteur, comme un disque dur externe.
+
+| Fil du câble USB 2.0 | Rôle | Câble modifié |
+|---|---|---|
+| 5 V (VBUS) | Alimentation, et signal « je suis branché » | **Coupé** |
+| GND | Masse commune, référence des signaux | **Gardé (indispensable)** |
+| D+ / D− | Données | Gardés |
+
+Deux problèmes restent possibles :
+
+1. **La détection (principal obstacle).** La norme USB interdit à un appareil de s'annoncer sur les données s'il ne voit pas de 5 V. Sans 5 V, le téléphone risque de ne jamais apparaître sur l'hôte : pas d'adb, pas de modem USB. ⚠️ À tester en premier.
+2. **Une différence de masse (moindre).** Si l'hôte et l'alimentation des téléphones sont branchés sur des prises éloignées, leurs masses peuvent légèrement différer, et un petit courant passe par le fil GND du câble. Tout brancher sur la même multiprise rend ce risque négligeable.
+
 ## Ce que la liste postmarketOS apporte
 
 **postmarketOS s'appelle Nura depuis le 27 septembre 2026** (site : nura.eco). Le projet est le même, seul le nom change ([It's FOSS](https://itsfoss.com/news/postmarketos-nura-rebranding/), [LinuxFr](https://linuxfr.org/news/postmarketos-devient-nura)).
