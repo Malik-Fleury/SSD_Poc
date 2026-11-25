@@ -21,7 +21,7 @@ Réutiliser des smartphones en fin de vie (écran cassé, obsolètes, mais SoC f
 
 - Hétérogénéité des modèles (CPU ARM, RAM, versions Android).
 - **Batteries** : gonflement et risque incendie si branchées 24/7 → retrait de batterie, limitation de charge, ou alimentation directe. Point clé pour la sécurité et l'assurance.
-- OS : Android + Termux, LineageOS, ou Linux mobile (postmarketOS) selon support du modèle.
+- OS : Android + Termux, LineageOS, ou Linux mobile (postmarketOS, renommé **Nura** en septembre 2026) selon support du modèle.
 - Thermique, durée de vie du stockage flash, absence de port Ethernet natif.
 - Réseau : voir [reseau.md](reseau.md).
 

@@ -21,7 +21,7 @@ Ce dossier (`Technique/`) contient la partie technique. `../Documents/` contient
 Technique/
 ├── CLAUDE.md        # ce fichier (index)
 ├── docs/            # contexte : cours, projet, réseau, décisions
-├── compte-rendu/    # comptes rendus courts (ex. réseau et logiciel des nœuds)
+├── compte-rendu/    # comptes rendus courts : réseau et logiciel des nœuds, alimentation sans batterie
 └── poc/             # un sous-dossier par preuve de concept, chacun avec son README.md
     └── poc-network/ # Galaxy A5 2016 sans root : Termux + serveur web, LB sur PC via adb (USB)
         ├── host/    # côté PC : connect.sh, lb.py, dashboard.py, test.sh, push-app.sh, make-cert.sh
